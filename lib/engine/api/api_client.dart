@@ -16,8 +16,6 @@ class ApiClient {
     final uri = Uri.parse( '$baseUrl$endpoint' ).replace(
       queryParameters: _cleanQueryParams( queryParameters ));
 
-    print('[GET] $uri');
-
     try {
       final response = await http .get(uri).timeout( Duration(seconds: timeoutSeconds));
 
