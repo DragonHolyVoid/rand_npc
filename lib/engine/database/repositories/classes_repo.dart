@@ -19,14 +19,14 @@ class ClassRepository {
     await db.insert(ClassesTable.tableName, {
       ClassesTable.key: dndClass['key'],
       ClassesTable.name: dndClass['name'],
-      ClassesTable.hitdie: dndClass['hit_die'],
-      ClassesTable.description: dndClass['description'],
       ClassesTable.rawJson: jsonEncode(dndClass),
     },
     conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> saveClassList(List<dynamic> classList) async {
+    print('Saving ${classList.length} classes');
+
     final db = await _db;
 
     final batch = db.batch();
@@ -35,11 +35,11 @@ class ClassRepository {
     {
       ClassesTable.key: dndClass['key'],
       ClassesTable.name: dndClass['name'],
-      ClassesTable.hitdie: dndClass['hit_die'],
-      ClassesTable.description: dndClass['description'],
       ClassesTable.rawJson: jsonEncode(dndClass),
     }, 
     conflictAlgorithm: ConflictAlgorithm.replace);}
+
+    await batch.commit(noResult: true);
   }
 
   Future<List<Map<String,dynamic>>> getAllClasses() async {
@@ -80,8 +80,10 @@ class ClassRepository {
   Future<void> syncClasses() async {
     final response = await _api.getClasses();
 
+    print('Reponse Keys: ${response.keys}');
+    print('Results Count: ${response['results'].length}');
+
     await saveClassList(response['results']);
   }
 
-  
 }

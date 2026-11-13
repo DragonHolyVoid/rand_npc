@@ -2,6 +2,22 @@ import 'package:sqflite/sqflite.dart';
 
 class CharactersTable {
   static const String tableName = 'characters';
+  static const String id = 'id';
+  static const String name = 'name';
+  static const String speciesKey = 'species_key';
+  static const String classKey = 'class_key';
+  static const String level = 'level';
+  static const String strength = 'strength';
+  static const String dexterity = 'dexterity';
+  static const String constitution = 'constitution';
+  static const String intelligence = 'intelligence';
+  static const String wisdom = 'wisdom';
+  static const String charisma = 'charisma';
+  static const String currentHp = 'current_hp';
+  static const String maxHp = 'max_hp';
+  static const String backstory = 'backstory';
+  static const String createdAt = 'created_at';
+  static const String updatedAt = 'updated_at';
 
   static Future<void> create(Database db) async {
     await db.execute('''

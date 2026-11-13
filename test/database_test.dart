@@ -4,6 +4,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:rand_npc/engine/database/local_database.dart';
 import 'package:rand_npc/engine/database/repositories/species_repo.dart';
 import 'package:rand_npc/engine/database/repositories/classes_repo.dart';
+import 'Package:rand_npc/engine/database/repositories/character_repo.dart';
 
 import 'package:rand_npc/engine/api/api_client.dart';
 import 'package:rand_npc/engine/api/open5e_api.dart';
@@ -59,13 +60,16 @@ void main() {
   test('Character table schema', () async {
     final db = await LocalDatabase.database;
 
-    final columns = await db.rawQuery('PRAGMA table_into(characters)');
+    final columns = await db.rawQuery('PRAGMA table_info(characters)');
+
+    print(columns);
 
     expect(columns.any((column) => column['name'] == 'name'), true);
 
     expect(columns.any((column) => column['name'] == 'species_key'), true);
 
     expect(columns.any((column) => column['name'] == 'class_key'), true);
+
   });
 
   test('Insert species directly', () async {
@@ -120,6 +124,14 @@ void main() {
 
     expect(saved.isNotEmpty, true);
   });
+
+  test('Print classes response', () async {
+    final api = Open5EApi(ApiClient(baseUrl: Open5EEndpoints.baseUrl));
+
+    final classes = await api.getClasses();
+
+    print(classes);
+  });
   
   test('Download and Store Classes', () async {
     final api = Open5EApi(ApiClient(baseUrl: Open5EEndpoints.baseUrl));
@@ -132,6 +144,67 @@ void main() {
 
     final count = await repository.countClasses();
 
+    print(count);
+
     expect(count > 0, true);
+  });
+
+  test('Create Character', () async {
+    final repo = CharacterRepository();
+
+    final id = await repo.createCharacter({
+      'name': 'Torphin',
+      'species_key': 'dwarf',
+      'class_key': 'fighter',
+      'level': 1,
+      'strength': 16,
+      'dexterity': 12,
+      'constitution': 13,
+      'intelligence': 10,
+      'wisdom': 13,
+      'charisma': 8
+    });
+
+    expect(id > 0, true);
+  });
+
+  test('Load Character', () async{
+    final repo = CharacterRepository();
+
+    final character = await repo.getCharacterById(1);
+
+    expect(character,isNotNull);
+  });
+
+  test('Update Character', () async {
+    final repo = CharacterRepository();
+
+    await repo.updateCharacter(1, {'level': 2 });
+
+    final character = await repo.getCharacterById(1);
+
+    expect(character?['level'], 2);
+  });
+
+  test('Delete Character', () async {
+    final repo = CharacterRepository();
+
+    await repo.deleteCharacter(1);
+
+    final character = await repo.getCharacterById(1);
+
+    expect(character,null);
+  });
+
+  test('Print tables', () async {
+    final db = await LocalDatabase.database;
+
+    final tables = await db.rawQuery('''
+    SELECT name
+    FROM sqlite_master
+    WHERE type='table'
+    ''');
+
+    print(tables);
   });
 }
