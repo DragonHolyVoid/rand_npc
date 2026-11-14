@@ -1,11 +1,50 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:rand_npc/character/models/character.dart';
+import 'package:rand_npc/engine/services/character_generation_service.dart';
+import 'package:rand_npc/engine/services/character_builder_service.dart';
+import 'package:rand_npc/engine/services/name_generation_service.dart';
+import 'package:rand_npc/engine/services/dice_service.dart';
+import 'package:rand_npc/engine/services/character_assembly_service.dart';
+import 'package:rand_npc/engine/services/character_optimize_service.dart';
+import 'package:rand_npc/engine/services/hit_points_service.dart';
+
+import 'package:rand_npc/engine/database/repositories/character_repo.dart';
+import 'package:rand_npc/engine/database/repositories/classes_repo.dart';
+import 'package:rand_npc/engine/database/repositories/species_repo.dart';
+
+import 'package:rand_npc/engine/api/api_client.dart';
+import 'package:rand_npc/engine/api/open5e_api.dart';
+import 'package:rand_npc/engine/api/endpoints.dart';
+
 
 void main() {
   late Character character;
+  late Open5EApi api;
 
-  setUp(() {
+  late SpeciesRepository speciesRepo;
+  late ClassRepository classRepo;
+  late CharacterRepository characterRepo;
+
+  late DiceService diceService;
+
+  late NameGenerationService nameService;
+
+  late CharacterGenerationService generationService;
+
+  late CharacterOptimizerService optimizerService;
+
+  late HitPointsService hitPointService;
+  
+  late CharacterBuilderService builderService;
+
+  late CharacterAssemblyService assemblyService;
+
+  setUp(() async {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+
     character = Character(
       id: 1,
       name: 'Thorin',
@@ -23,6 +62,24 @@ void main() {
       currentHp: 38,
       maxHp: 38
     );
+
+    api = Open5EApi(ApiClient(baseUrl: Open5EEndpoints.baseUrl));
+
+    speciesRepo = SpeciesRepository(api);
+    classRepo = ClassRepository(api);
+    characterRepo = CharacterRepository();
+    diceService = DiceService();
+
+    await speciesRepo.syncSpecies();
+    await classRepo.syncClasses();
+
+    nameService = NameGenerationService();
+    generationService = CharacterGenerationService(speciesRepo,classRepo,diceService);
+    optimizerService = CharacterOptimizerService();
+    hitPointService = HitPointsService();
+
+    builderService = CharacterBuilderService(characterRepo);
+    assemblyService = CharacterAssemblyService(generationService, optimizerService, hitPointService, nameService, diceService);
   });
 
   test('Strength modifier calculated', () { expect(character.strMod, 3); });
@@ -32,4 +89,14 @@ void main() {
   test('Proficiency bonus calculated', () { expect(character.proficiencyBonus, 3); });
 
   test('Passive perception calculated', () { expect(character.passivePerception, 11); });
+
+  test('Build a complete character', () async {
+    final character = await assemblyService.buildCharacter();
+
+    expect(character.name.isNotEmpty, isTrue);
+    expect(character.speciesKey.isNotEmpty, isTrue);
+    expect(character.classKey.isNotEmpty, isTrue);
+    expect(character.maxHp > 0, isTrue);
+    expect(character.level, 1);
+  });
 }

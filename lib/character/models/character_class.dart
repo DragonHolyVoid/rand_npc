@@ -15,6 +15,14 @@ class CharacterClass {
     required this.rawJson
   });
 
+  String get hitDie {
+    final dynamic value = data['hit_dice'];
+
+    if (value == null) return 'D8';
+
+    return value.toString();
+  }
+
   factory CharacterClass.fromMap(Map<String,dynamic> map) {
     return CharacterClass(
       id: map['id'] as int?,
@@ -101,6 +109,5 @@ class CharacterClass {
         'charisma': sortedScores[5],
       };
     }
-
   }
 }
