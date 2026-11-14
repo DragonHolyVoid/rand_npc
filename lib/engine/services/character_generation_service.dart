@@ -3,6 +3,7 @@ import '../database/repositories/species_repo.dart';
 import '../database/repositories/classes_repo.dart';
 import '../services/dice_service.dart';
 import '../../character/models/species.dart';
+import '../../character/models/character_class.dart';
 
 class CharacterGenerationService{
   CharacterGenerationService(
@@ -23,7 +24,7 @@ class CharacterGenerationService{
     return species[_random.nextInt(species.length)];
   }
 
-  Future<Map<String,dynamic>> getRandomClass() async {
+  Future<CharacterClass> getRandomClass() async {
     final classes = await _classRepository.getAllClasses();
 
     return classes[_random.nextInt(classes.length)];
@@ -48,7 +49,7 @@ class CharacterGenerationService{
     return {
       'name': 'Generate Character',
       'species_key': species.key,
-      'class_key': dndClass['key'],
+      'class_key': dndClass.key,
       'level': 1,
       ...abilities
     };

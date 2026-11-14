@@ -71,7 +71,7 @@ void main() {
     final dndClass = await service.getRandomClass();
 
     expect(dndClass, isNotNull);
-    expect(dndClass['key'], isNotNull);
+    expect(dndClass.key, isNotNull);
   });
 
   test('Stat roll remains in range', () {

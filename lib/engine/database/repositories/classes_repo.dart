@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import '../local_database.dart';
 import '../tables/classes_table.dart';
 import '../../api/open5e_api.dart';
+import '../../../character/models/character_class.dart';
 
 class ClassRepository {
   ClassRepository(this._api);
@@ -42,13 +43,15 @@ class ClassRepository {
     await batch.commit(noResult: true);
   }
 
-  Future<List<Map<String,dynamic>>> getAllClasses() async {
+  Future<List<CharacterClass>> getAllClasses() async {
     final db = await _db;
 
-    return await db.query(ClassesTable.tableName, orderBy: ClassesTable.name);
+    final results = await db.query(ClassesTable.tableName, orderBy: ClassesTable.name);
+
+    return results.map((map) => CharacterClass.fromMap(map)).toList();
   }
 
-  Future<Map<String,dynamic>?> getClassByKey(String key) async {
+  Future<CharacterClass?> getClassByKey(String key) async {
     final db = await _db;
 
     final results = await db.query(ClassesTable.tableName,
@@ -57,7 +60,7 @@ class ClassRepository {
 
     if (results.isEmpty) return null;
 
-    return results.first;
+    return CharacterClass.fromMap(results.first);
   }
 
   Future<int> countClasses() async {
