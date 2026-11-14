@@ -3,6 +3,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../local_database.dart';
 import '../tables/species_table.dart';
+import '../../../character/models/species.dart';
 
 import '../../api/open5e_api.dart';
 
@@ -46,13 +47,15 @@ class SpeciesRepository {
     await batch.commit(noResult: true);
   }
 
-  Future<List<Map<String,dynamic>>> getAllSpecies() async {
+  Future<List<Species>> getAllSpecies() async {
     final db = await _db;
 
-    return await db.query( SpeciesTable.tableName, orderBy: SpeciesTable.name);
+    final results = await db.query(SpeciesTable.tableName);
+
+    return results.map((species) => Species.fromMap(species)).toList();
   }
 
-  Future<Map<String,dynamic>?> getSpeciesByKey(String key) async {
+  Future<Species?> getSpeciesByKey(String key) async {
     final db = await _db;
 
     final results = await db.query(SpeciesTable.tableName,
@@ -62,7 +65,7 @@ class SpeciesRepository {
 
     if (results.isEmpty) return null;
 
-    return results.first;
+    return Species.fromMap(results.first);
   }
 
   Future<int> countSpecies() async {

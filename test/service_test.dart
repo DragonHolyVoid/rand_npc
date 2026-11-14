@@ -63,7 +63,7 @@ void main() {
     print(count);
 
     expect(species, isNotNull);
-    expect(species['key'], isNotNull);
+    expect(species.key, isNotNull);
   });
 
   test('Random class returns a value', () async {
