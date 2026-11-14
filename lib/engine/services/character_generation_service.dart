@@ -1,15 +1,18 @@
 import 'dart:math';
 import '../database/repositories/species_repo.dart';
 import '../database/repositories/classes_repo.dart';
+import '../services/dice_service.dart';
 
 class CharacterGenerationService{
   CharacterGenerationService(
     this._speciesRepository,
-    this._classRepository
+    this._classRepository,
+    this._diceService
   );
 
   final SpeciesRepository _speciesRepository;
   final ClassRepository _classRepository;
+  final DiceService _diceService;
 
   final Random _random = Random();
 
@@ -25,21 +28,14 @@ class CharacterGenerationService{
     return classes[_random.nextInt(classes.length)];
   }
 
-  int rollStat() {
-    return 
-      (_random.nextInt(6) + 1) +
-      (_random.nextInt(6) + 1) +
-      (_random.nextInt(6) + 1);
-  }
-
   Map<String,int> generateAbilityScores() {
     return {
-      'strength': rollStat(),
-      'dexterity': rollStat(),
-      'constitution': rollStat(),
-      'intelligence': rollStat(),
-      'wisdom': rollStat(),
-      'charisma': rollStat(),
+      'strength': _diceService.roll4d6DropLowest(),
+      'dexterity': _diceService.roll4d6DropLowest(),
+      'constitution': _diceService.roll4d6DropLowest(),
+      'intelligence': _diceService.roll4d6DropLowest(),
+      'wisdom': _diceService.roll4d6DropLowest(),
+      'charisma': _diceService.roll4d6DropLowest(),
     };
   }
 

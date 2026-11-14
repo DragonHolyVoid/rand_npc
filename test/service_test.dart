@@ -4,6 +4,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:rand_npc/engine/services/character_generation_service.dart';
 import 'package:rand_npc/engine/services/character_builder_service.dart';
 import 'package:rand_npc/engine/services/name_generation_service.dart';
+import 'package:rand_npc/engine/services/dice_service.dart';
 
 import 'package:rand_npc/engine/database/repositories/character_repo.dart';
 import 'package:rand_npc/engine/database/repositories/classes_repo.dart';
@@ -21,6 +22,7 @@ void main() {
   late CharacterRepository characterRepo;
   late CharacterGenerationService service;
   late CharacterBuilderService builderService;
+  late DiceService diceService;
 
   setUpAll(() async {
     sqfliteFfiInit();
@@ -31,6 +33,7 @@ void main() {
     speciesRepo = SpeciesRepository(api);
     classRepo = ClassRepository(api);
     characterRepo = CharacterRepository();
+    diceService = DiceService();
 
     await speciesRepo.syncSpecies();
     await classRepo.syncClasses();
@@ -38,7 +41,7 @@ void main() {
     print('Species count: ${await speciesRepo.countSpecies()}');
     print('Class count: ${await classRepo.countClasses()}');
 
-    service = CharacterGenerationService(speciesRepo,classRepo);
+    service = CharacterGenerationService(speciesRepo,classRepo,diceService);
     builderService = CharacterBuilderService(characterRepo);
   });
 
@@ -74,7 +77,7 @@ void main() {
   test('Stat roll remains in range', () {
 
     for (int i = 0; i < 1000; i++) {
-      final value = service.rollStat();
+      final value = diceService.roll4d6DropLowest();
 
       expect(value >= 3, true);
       expect(value <= 18, true);
