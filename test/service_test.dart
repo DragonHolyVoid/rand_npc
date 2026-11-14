@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:rand_npc/engine/services/character_generation_service.dart';
+import 'package:rand_npc/engine/services/character_builder_service.dart';
+import 'package:rand_npc/engine/services/name_generation_service.dart';
+
 import 'package:rand_npc/engine/database/repositories/character_repo.dart';
 import 'package:rand_npc/engine/database/repositories/classes_repo.dart';
 import 'package:rand_npc/engine/database/repositories/species_repo.dart';
@@ -15,7 +18,9 @@ void main() {
   late Open5EApi api;
   late SpeciesRepository speciesRepo;
   late ClassRepository classRepo;
+  late CharacterRepository characterRepo;
   late CharacterGenerationService service;
+  late CharacterBuilderService builderService;
 
   setUpAll(() async {
     sqfliteFfiInit();
@@ -25,6 +30,7 @@ void main() {
 
     speciesRepo = SpeciesRepository(api);
     classRepo = ClassRepository(api);
+    characterRepo = CharacterRepository();
 
     await speciesRepo.syncSpecies();
     await classRepo.syncClasses();
@@ -33,6 +39,7 @@ void main() {
     print('Class count: ${await classRepo.countClasses()}');
 
     service = CharacterGenerationService(speciesRepo,classRepo);
+    builderService = CharacterBuilderService(characterRepo);
   });
 
   
@@ -129,5 +136,21 @@ void main() {
 
     expect(character1, isNotNull);
     expect(character2, isNotNull);
+  });
+
+  test('Generate and save character', () async {
+    final character = await service.generateCharacter();
+
+    final id = await builderService.saveCharacter(character);
+
+    expect(id > 0, true);
+  });
+
+  test('Generate name', () {
+    final service = NameGenerationService();
+
+    final name = service.generateName();
+
+    expect(name.isNotEmpty, true);
   });
 }
