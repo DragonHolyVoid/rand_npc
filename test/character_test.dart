@@ -3,7 +3,6 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:rand_npc/character/models/character.dart';
 import 'package:rand_npc/engine/services/character_generation_service.dart';
-import 'package:rand_npc/engine/services/character_builder_service.dart';
 import 'package:rand_npc/engine/services/name_generation_service.dart';
 import 'package:rand_npc/engine/services/dice_service.dart';
 import 'package:rand_npc/engine/services/character_assembly_service.dart';
@@ -36,8 +35,6 @@ void main() {
   late CharacterOptimizerService optimizerService;
 
   late HitPointsService hitPointService;
-  
-  late CharacterBuilderService builderService;
 
   late CharacterAssemblyService assemblyService;
 
@@ -77,9 +74,7 @@ void main() {
     generationService = CharacterGenerationService(speciesRepo,classRepo,diceService);
     optimizerService = CharacterOptimizerService();
     hitPointService = HitPointsService();
-
-    builderService = CharacterBuilderService(characterRepo);
-    assemblyService = CharacterAssemblyService(generationService, optimizerService, hitPointService, nameService, diceService);
+    assemblyService = CharacterAssemblyService(generationService, optimizerService, hitPointService, nameService, diceService, characterRepo);
   });
 
   test('Strength modifier calculated', () { expect(character.strMod, 3); });
@@ -98,5 +93,38 @@ void main() {
     expect(character.classKey.isNotEmpty, isTrue);
     expect(character.maxHp > 0, isTrue);
     expect(character.level, 1);
+  });
+
+  test('Save Character', () async {
+    final character = await assemblyService.buildCharacter();
+
+    final id = await assemblyService.saveCharacter(character);
+
+    expect(id > 0, isTrue);
+  });
+
+  test('Generate and Save Character', () async {
+    final character = await assemblyService.generateAndSaveCharacter();
+
+    expect(character.name.isNotEmpty, isTrue);
+    expect(character.maxHp > 0, isTrue);
+  });
+
+  test('Generate and Save adds record', () async {
+    final before = await characterRepo.countCharacters();
+
+    await assemblyService.generateAndSaveCharacter();
+
+    final after = await characterRepo.countCharacters();
+
+    expect(after, before + 1);
+  });
+
+  test('Load Saved Character', () async {
+    final character = await assemblyService.buildCharacter();
+    final id = await assemblyService.saveCharacter(character);
+    final loaded = await characterRepo.getCharacterById(id);
+
+    expect(loaded, isNotNull);
   });
 }

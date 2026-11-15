@@ -183,7 +183,7 @@ void main() {
 
     final character = await repo.getCharacterById(1);
 
-    expect(character?['level'], 2);
+    expect(character?.level, 2);
   });
 
   test('Delete Character', () async {

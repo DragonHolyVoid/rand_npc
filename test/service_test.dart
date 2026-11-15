@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:rand_npc/engine/services/character_generation_service.dart';
-import 'package:rand_npc/engine/services/character_builder_service.dart';
+import 'package:rand_npc/engine/services/character_assembly_service.dart';
 import 'package:rand_npc/engine/services/name_generation_service.dart';
 import 'package:rand_npc/engine/services/dice_service.dart';
 
@@ -21,8 +21,8 @@ void main() {
   late ClassRepository classRepo;
   late CharacterRepository characterRepo;
   late CharacterGenerationService service;
-  late CharacterBuilderService builderService;
   late DiceService diceService;
+  late CharacterAssemblyService assemblyService;
 
   setUpAll(() async {
     sqfliteFfiInit();
@@ -42,7 +42,6 @@ void main() {
     print('Class count: ${await classRepo.countClasses()}');
 
     service = CharacterGenerationService(speciesRepo,classRepo,diceService);
-    builderService = CharacterBuilderService(characterRepo);
   });
 
   
@@ -144,7 +143,7 @@ void main() {
   test('Generate and save character', () async {
     final character = await service.generateCharacter();
 
-    final id = await builderService.saveCharacter(character);
+    final id = await assemblyService.saveCharacter(character);
 
     expect(id > 0, true);
   });

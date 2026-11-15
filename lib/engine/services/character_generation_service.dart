@@ -4,6 +4,7 @@ import '../database/repositories/classes_repo.dart';
 import '../services/dice_service.dart';
 import '../../character/models/species.dart';
 import '../../character/models/character_class.dart';
+import '../../character/models/character.dart';
 
 class CharacterGenerationService{
   CharacterGenerationService(

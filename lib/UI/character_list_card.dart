@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+
+import '../character/models/character.dart';
+
+class CharacterListCard extends StatelessWidget {
+  const CharacterListCard({
+    super.key,
+    required this.character
+  });
+
+  final Character character;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 6
+      ),
+      child: ListTile(
+        leading: const CircleAvatar(
+          child: Icon(Icons.person)
+        ),
+        title: Text(character.name),
+        subtitle: Text( 'Level ${character.level} ${character.classKey}\n${character.speciesKey}'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {}
+      )
+    );
+  }
+}

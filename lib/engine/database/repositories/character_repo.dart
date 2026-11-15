@@ -1,29 +1,31 @@
 import 'package:sqflite/sqflite.dart';
 import '../local_database.dart';
 import '../tables/character_table.dart';
+import '../../../character/models/character.dart';
 
 class CharacterRepository {
   Future<Database> get _db async => await LocalDatabase.database;
 
-  Future<int> createCharacter( Map<String,dynamic> character) async {
+  Future<int> createCharacter( Character character) async {
     final db = await _db;
 
     return await db.insert(
       CharactersTable.tableName,
-      character
+      character.toMap()
     );
   }
 
-  Future<List<Map<String,dynamic>>> getAllCharacters() async {
+  Future<List<Character>> getAllCharacters() async {
     final db = await _db;
-
-    return await db.query(
-      CharactersTable.tableName,
-      orderBy: 'name ASC'
+    
+    final results = await db.query(
+      CharactersTable.tableName, orderBy: CharactersTable.name
     );
+
+    return results.map((map) => Character.fromMap(map)).toList();
   }
 
-  Future<Map<String,dynamic>?> getCharacterById(int id) async {
+  Future<Character?> getCharacterById(int id) async {
     final db = await _db;
 
     final results = await db.query(
@@ -35,17 +37,17 @@ class CharacterRepository {
 
     if (results.isEmpty) return null;
 
-    return results.first;
+    return Character.fromMap(results.first);
   }
 
-  Future<void> updateCharacter(int id, Map<String,dynamic> character) async {
+  Future<void> updateCharacter(int id, Character character) async {
     final db = await _db;
 
     await db.update(
       CharactersTable.tableName,
-      character,
+      character.toMap(),
       where: 'id=?',
-      whereArgs: [id]
+      whereArgs: [character.id]
     );
   }
 
@@ -59,10 +61,10 @@ class CharacterRepository {
     );
   }
 
-  Future<int> countCharacter() async {
+  Future<int> countCharacters() async {
     final db = await _db;
 
-    final result = await db.query(
+    final result = await db.rawQuery(
       '''
       SELECT COUNT(*) AS count
       FROM ${CharactersTable.tableName}
