@@ -54,6 +54,8 @@ class CharacterRepository {
   Future<void> deleteCharacter(int id) async {
     final db = await _db;
 
+    print('Deleteing $id');
+
     await db.delete(
       CharactersTable.tableName,
       where: 'id=?',

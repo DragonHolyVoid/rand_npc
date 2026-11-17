@@ -44,7 +44,7 @@ class HomeScreen extends StatelessWidget {
 
                   Navigator.push(context,
                   MaterialPageRoute(
-                    builder: (_) => CharacterSheet(character: character),
+                    builder: (_) => CharacterSheet(character: character, characterRepo: characterRepository,),
                   ));}
                   catch (e, stack) {
                     print('Error');

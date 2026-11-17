@@ -1,20 +1,70 @@
 import 'package:flutter/material.dart';
+import 'package:rand_npc/engine/database/repositories/character_repo.dart';
 import '../character/models/character.dart';
+import 'character_editor.dart';
 
 class CharacterSheet extends StatelessWidget {
 
   const CharacterSheet({
     super.key,
-    required this.character
+    required this.character,
+    required this.characterRepo
   });
 
   final Character character;
+  final CharacterRepository characterRepo;
 
   @override
   Widget build( BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Text(character.name),
+
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => CharacterEditor(character:character))
+              );
+            }
+          ),
+
+          IconButton(
+            icon: const Icon(Icons.delete),
+            onPressed: () async {
+              final shouldDelete = await showDialog<bool>(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: const Text('Delete Character'),
+                    content: Text('Delete ${character.name}?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () { Navigator.pop(context, false); },
+                        child: const Text('Cancel')
+                      ),
+
+                      ElevatedButton(
+                        onPressed: () { Navigator.pop(context, true); },
+                        child: const Text('Delete'),
+                      )
+                    ]
+                  );
+                }
+              );
+
+              if (shouldDelete != true) return;
+              if (character.id == null) return;
+
+              await characterRepo.deleteCharacter(character.id!);
+              if (!context.mounted) return;
+
+              Navigator.pop(context, true);
+            },
+          )
+        ]
       ),
 
       body: SingleChildScrollView(

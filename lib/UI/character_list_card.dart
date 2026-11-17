@@ -5,10 +5,12 @@ import '../character/models/character.dart';
 class CharacterListCard extends StatelessWidget {
   const CharacterListCard({
     super.key,
-    required this.character
+    required this.character,
+    required this.onTap
   });
 
   final Character character;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class CharacterListCard extends StatelessWidget {
         title: Text(character.name),
         subtitle: Text( 'Level ${character.level} ${character.classKey}\n${character.speciesKey}'),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {}
+        onTap: onTap
       )
     );
   }
