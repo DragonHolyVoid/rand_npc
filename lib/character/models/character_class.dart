@@ -110,4 +110,6 @@ class CharacterClass {
       };
     }
   }
+
+  String get displayName { return name; }
 }

@@ -1,24 +1,55 @@
 import 'package:flutter/material.dart';
 import 'package:rand_npc/engine/database/repositories/character_repo.dart';
+import 'package:rand_npc/engine/database/repositories/species_repo.dart';
+import 'package:rand_npc/engine/database/repositories/classes_repo.dart';
 import '../character/models/character.dart';
+import '../character/models/species.dart';
+import '../character/models/character_class.dart';
 import 'character_editor.dart';
 
-class CharacterSheet extends StatelessWidget {
+class CharacterSheet extends StatefulWidget {
 
   const CharacterSheet({
     super.key,
     required this.character,
-    required this.characterRepo
+    required this.characterRepo,
+    required this.speciesRepo,
+    required this.classRepo,
   });
 
   final Character character;
   final CharacterRepository characterRepo;
+  final SpeciesRepository speciesRepo;
+  final ClassRepository classRepo;
+
+  @override
+  State<CharacterSheet> createState() => _CharacterSheetState();
+}
+
+class _CharacterSheetState extends State<CharacterSheet> {
+
+  Species? _species;
+  CharacterClass? _dndClass;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _loadReferences();
+  }
+
+  Future<void> _loadReferences() async {
+    _species = await widget.speciesRepo.getSpeciesByKey(widget.character.speciesKey);
+    _dndClass = await widget.classRepo.getClassByKey(widget.character.classKey);
+
+    if (mounted) {setState(() {});}
+  }
 
   @override
   Widget build( BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(character.name),
+        title: Text(widget.character.name),
 
         actions: [
           IconButton(
@@ -26,7 +57,7 @@ class CharacterSheet extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => CharacterEditor(character:character))
+                MaterialPageRoute(builder: (_) => CharacterEditor(character:widget.character))
               );
             }
           ),
@@ -39,7 +70,7 @@ class CharacterSheet extends StatelessWidget {
                 builder: (context) {
                   return AlertDialog(
                     title: const Text('Delete Character'),
-                    content: Text('Delete ${character.name}?'),
+                    content: Text('Delete ${widget.character.name}?'),
                     actions: [
                       TextButton(
                         onPressed: () { Navigator.pop(context, false); },
@@ -56,9 +87,9 @@ class CharacterSheet extends StatelessWidget {
               );
 
               if (shouldDelete != true) return;
-              if (character.id == null) return;
+              if (widget.character.id == null) return;
 
-              await characterRepo.deleteCharacter(character.id!);
+              await widget.characterRepo.deleteCharacter(widget.character.id!);
               if (!context.mounted) return;
 
               Navigator.pop(context, true);
@@ -93,7 +124,7 @@ class CharacterSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              character.name,
+              widget.character.name,
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold
@@ -102,11 +133,11 @@ class CharacterSheet extends StatelessWidget {
 
             const SizedBox(height: 8),
 
-            Text('Species: ${character.speciesKey}'),
+            Text('Species: ${_species?.displayName ?? widget.character.speciesKey}'),
 
-            Text('Class: ${character.classKey}'),
+            Text('Class: ${_dndClass?.displayName ?? widget.character.classKey}'),
 
-            Text('Level: ${character.level}'),
+            Text('Level: ${widget.character.level}'),
           ]
         )
       )
@@ -125,7 +156,7 @@ class CharacterSheet extends StatelessWidget {
                 Column(
                   children: [
                     const Text('HP'),
-                    Text('${character.currentHp}/${character.maxHp}',
+                    Text('${widget.character.currentHp}/${widget.character.maxHp}',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold
@@ -137,7 +168,7 @@ class CharacterSheet extends StatelessWidget {
                 Column(
                   children: [
                     const Text('Prof'),
-                    Text('+${character.proficiencyBonus}',
+                    Text('+${widget.character.proficiencyBonus}',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold
@@ -148,7 +179,7 @@ class CharacterSheet extends StatelessWidget {
 
                 const SizedBox(height: 16),
 
-                Text('Passive Perception: ${character.passivePerception}')
+                Text('Passive Perception: ${widget.character.passivePerception}')
               ]
             )
           ],
@@ -162,12 +193,12 @@ class CharacterSheet extends StatelessWidget {
       spacing: 8,
       runSpacing: 8,
       children: [
-        _abilityCard('STR',character.strength,character.strMod),
-        _abilityCard('DEX',character.dexterity,character.dexMod),
-        _abilityCard('CON',character.constitution,character.conMod),
-        _abilityCard('INT',character.intelligence,character.intMod),
-        _abilityCard('WIS',character.wisdom,character.wisMod),
-        _abilityCard('CHA',character.charisma,character.chaMod),
+        _abilityCard('STR',widget.character.strength,widget.character.strMod),
+        _abilityCard('DEX',widget.character.dexterity,widget.character.dexMod),
+        _abilityCard('CON',widget.character.constitution,widget.character.conMod),
+        _abilityCard('INT',widget.character.intelligence,widget.character.intMod),
+        _abilityCard('WIS',widget.character.wisdom,widget.character.wisMod),
+        _abilityCard('CHA',widget.character.charisma,widget.character.chaMod),
       ]);
   }
 

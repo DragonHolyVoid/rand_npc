@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rand_npc/engine/database/repositories/character_repo.dart';
+import 'package:rand_npc/engine/database/repositories/species_repo.dart';
+import 'package:rand_npc/engine/database/repositories/classes_repo.dart';
 
 import '../engine/services/character_assembly_service.dart';
 import '../character/models/character.dart';
@@ -11,11 +13,15 @@ class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.assemblyService,
-    required this.characterRepository
+    required this.characterRepository,
+    required this.speciesRepo,
+    required this.classRepo,
   });
 
   final CharacterAssemblyService assemblyService;
   final CharacterRepository characterRepository;
+  final SpeciesRepository speciesRepo;
+  final ClassRepository classRepo;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +50,11 @@ class HomeScreen extends StatelessWidget {
 
                   Navigator.push(context,
                   MaterialPageRoute(
-                    builder: (_) => CharacterSheet(character: character, characterRepo: characterRepository,),
+                    builder: (_) => CharacterSheet(
+                      character: character,
+                      characterRepo: characterRepository,
+                      speciesRepo: speciesRepo,
+                      classRepo: classRepo),
                   ));}
                   catch (e, stack) {
                     print('Error');
@@ -63,7 +73,10 @@ class HomeScreen extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => CharacterList(repo: characterRepository),
+                      builder: (_) => CharacterList(
+                        repo: characterRepository,
+                        classRepo: classRepo,
+                        speciesRepo: speciesRepo),
                     )
                   );
                 },

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../character/models/character.dart';
 import '../engine/database/repositories/character_repo.dart';
+import '../engine/database/repositories/species_repo.dart';
+import '../engine/database/repositories/classes_repo.dart';
 import 'character_list_card.dart';
 import 'character_sheet.dart';
 
@@ -10,9 +12,13 @@ class CharacterList extends StatefulWidget {
   const CharacterList({
     super.key,
     required this.repo,
+    required this.speciesRepo,
+    required this.classRepo,
   });
 
   final CharacterRepository repo;
+  final SpeciesRepository speciesRepo;
+  final ClassRepository classRepo;
 
   @override
   State<CharacterList> createState() => _CharacterListState();
@@ -35,7 +41,9 @@ class _CharacterListState extends State<CharacterList> {
       MaterialPageRoute(
         builder: (_) => CharacterSheet(
           character: character,
-          characterRepo: widget.repo)
+          characterRepo: widget.repo,
+          speciesRepo: widget.speciesRepo,
+          classRepo: widget.classRepo,)
       )
     );
 

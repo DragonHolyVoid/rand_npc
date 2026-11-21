@@ -55,6 +55,8 @@ class _SplashScreenState extends State<SplashScreen> {
           builder: (_) => HomeScreen(
             assemblyService: widget.assemblyService,
             characterRepository: widget.characterRepository,
+            speciesRepo: widget.speciesRepository,
+            classRepo: widget.classRepository,
           )
         )
       );

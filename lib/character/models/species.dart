@@ -35,5 +35,5 @@ class Species {
   Map<String,dynamic> get data {
     return jsonDecode(rawJson) as Map<String,dynamic>; }
 
-  
+  String get displayName { return name; }
 }
