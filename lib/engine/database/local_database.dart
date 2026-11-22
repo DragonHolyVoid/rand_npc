@@ -18,6 +18,8 @@ class LocalDatabase {
     final dbPath = await getDatabasesPath();
 
     final path = join(dbPath, 'rand_npc.db');
+    print(dbPath);
+    print(path);
 
     return await openDatabase(path, version: 1, onCreate: _onCreate, onUpgrade: _onUpgrade);
   }

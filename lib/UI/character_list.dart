@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../character/models/character.dart';
+import '../character/models/species.dart';
+import '../character/models/character_class.dart';
 import '../engine/database/repositories/character_repo.dart';
 import '../engine/database/repositories/species_repo.dart';
 import '../engine/database/repositories/classes_repo.dart';
@@ -33,7 +35,21 @@ class _CharacterListState extends State<CharacterList> {
     _loadCharacters();
   }
 
-  void _loadCharacters() { _charactersFuture = widget.repo.getAllCharacters(); }
+  void _loadCharacters() {
+    _loadReferenceData();
+    _charactersFuture = widget.repo.getAllCharacters();
+  }
+
+  Map<String,Species> _speciesMap = {};
+  Map<String,CharacterClass> _classMap = {};
+
+  Future<void> _loadReferenceData() async {
+    final species = await widget.speciesRepo.getAllSpecies();
+    final classes = await widget.classRepo.getAllClasses();
+
+    _speciesMap = { for (final species in species) species.key: species };
+    _classMap = { for (final dndClass in classes) dndClass.key: dndClass };
+  }
 
   Future<void> _openCharacter(Character character) async {
     final bool? deleted = await Navigator.push<bool>(
@@ -77,9 +93,13 @@ class _CharacterListState extends State<CharacterList> {
             itemCount: characters.length,
             itemBuilder: (context, index) {
               final character = characters[index];
+              final species = _speciesMap[character.speciesKey];
+              final dndClass = _classMap[character.classKey];
 
               return CharacterListCard(
                 character: character,
+                speciesName: species?.displayName ?? character.speciesKey,
+                className: dndClass?.displayName ?? character.classKey,
                 onTap: () => _openCharacter(character)
               );
             }

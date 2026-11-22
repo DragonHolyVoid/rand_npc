@@ -6,10 +6,14 @@ class CharacterListCard extends StatelessWidget {
   const CharacterListCard({
     super.key,
     required this.character,
+    required this.speciesName,
+    required this.className,
     required this.onTap
   });
 
   final Character character;
+  final String speciesName;
+  final String className;
   final VoidCallback onTap;
 
   @override
@@ -24,7 +28,7 @@ class CharacterListCard extends StatelessWidget {
           child: Icon(Icons.person)
         ),
         title: Text(character.name),
-        subtitle: Text( 'Level ${character.level} ${character.classKey}\n${character.speciesKey}'),
+        subtitle: Text( 'Level ${character.level} $className\n$speciesName'),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap
       )
