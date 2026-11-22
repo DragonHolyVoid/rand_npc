@@ -16,6 +16,7 @@ import 'engine/services/character_optimize_service.dart';
 import 'engine/services/name_generation_service.dart';
 
 import 'UI/splash_screen.dart';
+import 'UI/widgets.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,7 +49,33 @@ class MyApp extends StatelessWidget {
       title: 'Random NPC Generator',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.indigo),
+          seedColor: AppColors.headerRed),
+        scaffoldBackgroundColor: Colors.transparent,
+        appBarTheme: const AppBarTheme(
+          centerTitle: true,
+          backgroundColor: AppColors.headerRed,
+          foregroundColor: Colors.white
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.parchment,
+            foregroundColor:  Colors.black,
+            elevation: 8,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: const BorderSide(
+                color: Colors.black,
+                width: 4
+              )
+            )
+          ),
+        ),
+        cardTheme: CardThemeData(
+          color: AppColors.parchment.withValues(alpha: 0.95),
+          elevation: 6,
+          shape: RoundedRectangleBorder(
+            borderRadius:BorderRadius.circular(16))
+        )
       ),
 
       home: SplashScreen(

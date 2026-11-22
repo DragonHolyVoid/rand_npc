@@ -8,6 +8,7 @@ import '../engine/database/repositories/species_repo.dart';
 import '../engine/database/repositories/classes_repo.dart';
 import 'character_list_card.dart';
 import 'character_sheet.dart';
+import 'widgets.dart';
 
 
 class CharacterList extends StatefulWidget {
@@ -70,41 +71,50 @@ class _CharacterListState extends State<CharacterList> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Characters')
+        title: const Text('Characters',
+          style: TextStyle(
+            fontFamily: 'papyrus',
+            fontSize: 60,
+            fontWeight: FontWeight.bold,
+            color: Colors.amber
+          )
+        )
       ),
 
-      body: FutureBuilder<List<Character>>(
-        future: _charactersFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (snapshot.hasError) {
-            return Center(child: Text('Error ${snapshot.error}'));
-          }
-
-          final characters = snapshot.data ?? [];
-
-          if (characters.isEmpty) {
-            return const Center(child: Text('No Characters Found'));
-          }
-
-          return ListView.builder(
-            itemCount: characters.length,
-            itemBuilder: (context, index) {
-              final character = characters[index];
-              final species = _speciesMap[character.speciesKey];
-              final dndClass = _classMap[character.classKey];
-
-              return CharacterListCard(
-                character: character,
-                speciesName: species?.displayName ?? character.speciesKey,
-                className: dndClass?.displayName ?? character.classKey,
-                onTap: () => _openCharacter(character)
-              );
+      body: AppBackground(
+        child: FutureBuilder<List<Character>>(
+          future: _charactersFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
             }
-          );
-        }
+            if (snapshot.hasError) {
+              return Center(child: Text('Error ${snapshot.error}'));
+            }
+
+            final characters = snapshot.data ?? [];
+
+            if (characters.isEmpty) {
+              return const Center(child: Text('No Characters Found'));
+            }
+
+            return ListView.builder(
+              itemCount: characters.length,
+              itemBuilder: (context, index) {
+                final character = characters[index];
+                final species = _speciesMap[character.speciesKey];
+                final dndClass = _classMap[character.classKey];
+
+                return CharacterListCard(
+                  character: character,
+                  speciesName: species?.displayName ?? character.speciesKey,
+                  className: dndClass?.displayName ?? character.classKey,
+                  onTap: () => _openCharacter(character)
+                );
+              }
+            );
+          }
+        )
       )
     );
   }

@@ -6,6 +6,7 @@ import '../character/models/character.dart';
 import '../character/models/species.dart';
 import '../character/models/character_class.dart';
 import 'character_editor.dart';
+import 'widgets.dart';
 
 class CharacterSheet extends StatefulWidget {
 
@@ -49,7 +50,14 @@ class _CharacterSheetState extends State<CharacterSheet> {
   Widget build( BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.character.name),
+        title: Text(widget.character.name,
+          style: TextStyle(
+            fontFamily: 'papyrus',
+            fontSize: 60,
+            fontWeight: FontWeight.bold,
+            color: Colors.amber
+          )
+        ),
 
         actions: [
           IconButton(
@@ -78,6 +86,10 @@ class _CharacterSheetState extends State<CharacterSheet> {
                       ),
 
                       ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(250,90),
+                          textStyle: const TextStyle(fontSize: 28)
+                        ),
                         onPressed: () { Navigator.pop(context, true); },
                         child: const Text('Delete'),
                       )
@@ -98,21 +110,29 @@ class _CharacterSheetState extends State<CharacterSheet> {
         ]
       ),
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(),
+      body: AppBackground(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
 
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            _buildSummary(),
+              _buildSummary(),
 
-            const SizedBox(height: 24),
+              const SizedBox(height: 24),
 
-            _buildAbilities(),
-          ]))
+              _buildAbilities(),
+
+              const SizedBox(height: 24),
+
+              _buildSkills(),
+            ]
+          )
+        )
+      )
     );
   }
 
@@ -232,4 +252,162 @@ class _CharacterSheetState extends State<CharacterSheet> {
       )
     );
   }
+
+  Widget _buildSkills() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Skills',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold
+              )
+            ),
+
+            const SizedBox(height: 12),
+
+            ..._skills.map(
+              (skill) => _skillRow(
+                skill.name,
+                skill.ability,
+                skill.modifier,
+              )
+            )
+          ]
+        )
+      ),
+    );
+  }
+
+  List<_SkillData> get _skills => [
+    _SkillData(
+      'Athletics',
+      'STR',
+      widget.character.strMod
+    ),
+    _SkillData(
+      'Acrobatics',
+      'DEX',
+      widget.character.dexMod
+    ),
+    _SkillData(
+      'Arcana',
+      'INT',
+      widget.character.intMod
+    ),
+    _SkillData(
+      'Animal Handling',
+      'WIS',
+      widget.character.wisMod
+    ),
+    _SkillData(
+      'Deception',
+      'CHA',
+      widget.character.chaMod
+    ),
+    _SkillData(
+      'History',
+      'INT',
+      widget.character.intMod
+    ),
+    _SkillData(
+      'Intimidation',
+      'CHA',
+      widget.character.chaMod
+    ),
+    _SkillData(
+      'Investigation',
+      'INT',
+      widget.character.intMod
+    ),
+    _SkillData(
+      'Medicine',
+      'WIS',
+      widget.character.wisMod
+    ),
+    _SkillData(
+      'Nature',
+      'INT',
+      widget.character.intMod
+    ),
+    _SkillData(
+      'Perception',
+      'WIS',
+      widget.character.wisMod
+    ),
+    _SkillData(
+      'Performance',
+      'CHA',
+      widget.character.chaMod
+    ),
+    _SkillData(
+      'Persuasion',
+      'CHA',
+      widget.character.chaMod
+    ),
+    _SkillData(
+      'Religion',
+      'INT',
+      widget.character.intMod
+    ),
+    _SkillData(
+      'Sleight of Hand',
+      'DEX',
+      widget.character.dexMod
+    ),
+    _SkillData(
+      'Stealth',
+      'DEX',
+      widget.character.dexMod
+    ),
+    _SkillData(
+      'Survival',
+      'WIS',
+      widget.character.wisMod
+    ),
+  ];
+
+  Widget _skillRow(String name, String ability, int modifier) {
+    final mod = modifier >= 0 ? '+$modifier' : '$modifier';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      decoration: BoxDecoration(color: const Color(0xFFD3A125)),
+      child: Row(
+        children: [
+          Expanded( child: Text(name)),
+          SizedBox(
+            width: 40,
+            child: Text(
+              ability,
+              textAlign: TextAlign.center,
+            )
+          ),
+          SizedBox(
+            width: 40,
+            child: Text(
+              mod,
+              textAlign: TextAlign.end
+            )
+          )
+        ],
+      )
+    );
+  }
+}
+
+class _SkillData {
+  const _SkillData(
+    this.name,
+    this.ability,
+    this.modifier
+  );
+
+  final String name;
+  final String ability;
+  final int modifier;
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../character/models/character.dart';
+import 'widgets.dart';
 
 class CharacterEditor extends StatefulWidget {
   const CharacterEditor({
@@ -29,38 +30,50 @@ class _CharacterEditorState extends State<CharacterEditor> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit Character')
-      ),
-
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(labelText: 'name')
-            ),
-
-            const SizedBox(height: 16),
-
-            TextField(
-              controller: _levelController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'level')
-            ),
-
-            const SizedBox(height: 24),
-
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: const Text('Save')
-            )
-          ]
+        title: const Text('Edit Character',
+          style: TextStyle(
+            fontFamily: 'papyrus',
+            fontSize: 60,
+            fontWeight: FontWeight.bold,
+            color: Colors.amber
+          )
         )
       ),
-      
-      );
+
+      body: AppBackground(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(labelText: 'name')
+              ),
+
+              const SizedBox(height: 16),
+
+              TextField(
+                controller: _levelController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'level')
+              ),
+
+              const SizedBox(height: 24),
+
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(250,90),
+                  textStyle: const TextStyle(fontSize: 28)
+                ),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text('Save')
+              )
+            ]
+          )
+        ),
+      )
+    );
   }
 }
