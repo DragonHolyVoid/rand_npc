@@ -197,6 +197,28 @@ class _CharacterSheetState extends State<CharacterSheet> {
                   ],
                 ),
 
+                Column(
+                  children: [
+                    Text('Initiative'),
+                    Text(
+                      widget.character.dexMod >= 0 ? '+${widget.character.dexMod}' : '${widget.character.dexMod}',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold))
+                  ],
+                ),
+
+                Column(
+                  children: [
+                    Text('AC'),
+                    Text(
+                      widget.character.dexMod.toString(),
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold))
+                  ],
+                ),
+
                 const SizedBox(height: 16),
 
                 Text('Passive Perception: ${widget.character.passivePerception}')
