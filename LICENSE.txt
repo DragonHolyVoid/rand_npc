@@ -1,0 +1,42 @@
+ALL RIGHTS RESERVED — SOURCE-AVAILABLE NOTICE
+
+Copyright (c) [YEAR] [COPYRIGHT HOLDER]
+All rights reserved.
+
+1. Scope and ownership
+This notice applies to the original source code, documentation, artwork,
+and other materials in this repository for which the copyright holder
+owns the applicable rights (the Work). Ownership remains with the
+respective rights holders.
+
+2. Permitted access
+The Work is publicly available for viewing, review, and reference.
+Nothing in this notice restricts rights granted under the applicable
+GitHub Terms of Service, including viewing and forking on GitHub, or
+rights otherwise provided by applicable law.
+
+3. Reserved rights
+Except as permitted in Section 2 or separately authorized in writing
+by the copyright holder, no permission is granted to:
+(a) reproduce, redistribute, publish, or sublicense the Work;
+(b) modify, adapt, or create derivative works from the Work;
+(c) incorporate the Work into another project or product;
+(d) sell, monetize, or otherwise commercially exploit the Work;
+(e) remove copyright notices or misrepresent authorship or ownership.
+
+4. Third-party materials
+Third-party components remain subject to their respective licenses.
+Nothing in this notice overrides those licenses or grants rights in
+materials not owned by the copyright holder.
+
+5. Permissions
+Requests for additional permissions should be directed to the copyright
+holder through the contact information provided in the repository.
+No additional permission is implied by public availability.
+
+6. Disclaimer
+To the extent permitted by applicable law, the Work is provided AS IS,
+without warranties of any kind, express or implied, including warranties
+of merchantability, fitness for a particular purpose, and noninfringement.
+To the extent permitted by law, the copyright holder shall not be liable
+for damages arising from access to or use of the Work.
